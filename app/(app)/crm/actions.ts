@@ -19,9 +19,9 @@ export async function saveCycle(_p: FormState, fd: FormData): Promise<FormState>
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'اختر العميل واكتب المحصول' };
   const d = parsed.data;
 
-  const row = { customer_id: d.customer_id, crop: d.crop, variety: t(fd, 'variety'), planting_date: t(fd, 'planting_date'), area_feddan: d.area,
-    soil_type: t(fd, 'soil_type'), irrigation_system: t(fd, 'irrigation_system'), growth_stage: t(fd, 'growth_stage'),
-    ...(d.id ? { status: String(fd.get('status') ?? 'active') } : { created_by: user.id }) };
+  const row: Record<string, unknown> = { customer_id: d.customer_id, crop: d.crop, variety: t(fd, 'variety'), planting_date: t(fd, 'planting_date'),
+    area_feddan: d.area, soil_type: t(fd, 'soil_type'), irrigation_system: t(fd, 'irrigation_system'), growth_stage: t(fd, 'growth_stage') };
+  if (d.id) row.status = String(fd.get('status') ?? 'active'); else row.created_by = user.id;
 
   if (d.id) {
     const { error } = await supabase.from('crop_cycles').update(row).eq('id', d.id);

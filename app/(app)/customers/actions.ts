@@ -18,8 +18,9 @@ export async function saveCustomer(_p: FormState, fd: FormData): Promise<FormSta
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'بيانات غير صالحة' };
   const d = parsed.data;
   const crops = (t('main_crops') ?? '').split(/[,،]/).map((c) => c.trim()).filter(Boolean);
-  const row = { name: d.name, phone: t('phone'), village: t('village'), farm_size_feddan: d.farm, main_crops: crops,
-    credit_limit: d.limit, notes: t('notes'), ...(d.id ? { is_active: fd.get('is_active') === 'on' } : {}) };
+  const row: Record<string, unknown> = { name: d.name, phone: t('phone'), village: t('village'), farm_size_feddan: d.farm, main_crops: crops,
+    credit_limit: d.limit, notes: t('notes') };
+  if (d.id) row.is_active = fd.get('is_active') === 'on';
 
   const supabase = await createClient();
   const { error } = d.id ? await supabase.from('customers').update(row).eq('id', d.id) : await supabase.from('customers').insert(row);

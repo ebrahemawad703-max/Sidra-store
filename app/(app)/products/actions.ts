@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { getSession } from '@/lib/session';
 import { pgMessage } from '@/lib/labels';
+import type { FormState } from '@/components/action-form';
 
 const num = (min = 0) => z.coerce.number().min(min, 'القيمة لا يمكن أن تكون سالبة');
 const schema = z.object({
@@ -16,7 +17,7 @@ const schema = z.object({
   reference_cost: num().nullable(),
 });
 
-export async function saveProduct(_prev: { error?: string } | undefined, fd: FormData): Promise<{ error?: string }> {
+export async function saveProduct(_prev: FormState, fd: FormData): Promise<FormState> {
   const { supabase, permissions } = await getSession();
   if (!permissions.has('products.manage')) return { error: 'ليست لديك صلاحية تعديل المنتجات.' };
 
@@ -38,14 +39,14 @@ export async function saveProduct(_prev: { error?: string } | undefined, fd: For
     manufacturer_id = data.id;
   }
 
-  const row = {
+  const row: Record<string, unknown> = {
     name_ar: d.name_ar, name_en: t('name_en'), commercial_name: t('commercial_name'), active_ingredient: t('active_ingredient'),
     manufacturer_id, category: d.category, concentration: t('concentration'), formulation: t('formulation'), unit: d.unit,
     selling_price: d.selling_price, wholesale_price: d.wholesale_price, barcode: t('barcode'), min_stock: d.min_stock,
     usage_instructions: t('usage_instructions'), safety_precautions: t('safety_precautions'),
     registration_no: t('registration_no'), registration_info: t('registration_info'),
-    ...(d.id ? { is_active: fd.get('is_active') === 'on' } : {}),
   };
+  if (d.id) row.is_active = fd.get('is_active') === 'on';
 
   let id = d.id;
   if (id) {

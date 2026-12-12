@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { pgMessage } from '@/lib/labels';
+import type { FormState } from '@/components/action-form';
 
 const schema = z.object({
   batch_id: z.string().uuid(),
@@ -12,7 +13,7 @@ const schema = z.object({
   reason: z.string().trim().min(1, 'اكتب سبب التسوية'),
 });
 
-export async function adjustStock(_prev: { error?: string; ok?: boolean } | undefined, fd: FormData) {
+export async function adjustStock(_prev: FormState, fd: FormData): Promise<FormState> {
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'بيانات غير صالحة' };
   const d = parsed.data;
@@ -24,5 +25,5 @@ export async function adjustStock(_prev: { error?: string; ok?: boolean } | unde
     return { error: pgMessage(error) };
   }
   revalidatePath('/inventory');
-  return { ok: true };
+  return { ok: 'تمت التسوية.' };
 }
